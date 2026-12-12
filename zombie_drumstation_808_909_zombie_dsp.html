@@ -1,0 +1,2486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZOMBIE DRUMSTATION · 808 / 909 / ZOMBIE DSP</title>
+  <style>
+    /* =====================================================================
+       COLOR PALETTE & THEME VARIABLES (Acid Yellow & Zombie Red Brutalism)
+       ===================================================================== */
+    :root {
+      --bg: #000000;
+      --fg: #ffff00;
+      --fg-dim: #9e9e00;
+      --accent: #ffff00;
+      --grid: #151500;
+      --active: #ffff00;
+      --accent-hit: #ffaa00;
+      --playhead: #ffffff;
+      --muted: #292900;
+      --panel-bg: #070700;
+      --theme-glow: rgba(255, 255, 0, 0.25);
+      --kit-808: #ff9d00;
+      --kit-909: #00e5ff;
+      --kit-zmb: #ffff00;
+      --kit-smp: #76ff03;
+    }
+
+    [data-theme="red"] {
+      --bg: #000000;
+      --fg: #ff1e1e;
+      --fg-dim: #991111;
+      --accent: #ff1e1e;
+      --grid: #180202;
+      --active: #ff1e1e;
+      --accent-hit: #ff8585;
+      --playhead: #ffffff;
+      --muted: #2d0505;
+      --panel-bg: #080101;
+      --theme-glow: rgba(255, 30, 30, 0.25);
+      --kit-808: #ff7b00;
+      --kit-909: #ff4d94;
+      --kit-zmb: #ff1e1e;
+      --kit-smp: #ffbe0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Courier New", Courier, monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.1rem 0.85rem 2rem;
+      user-select: none;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    /* =====================================================================
+       TOPBAR & THEME SWITCHER
+       ===================================================================== */
+    .topbar {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+      border-bottom: 1px solid var(--fg-dim);
+      padding-bottom: 0.6rem;
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+    }
+
+    h1 {
+      font-size: 1.3rem;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      font-size: 0.68rem;
+      color: var(--fg-dim);
+      letter-spacing: 0.08em;
+    }
+
+    .theme-switcher {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .theme-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.32rem 0.65rem;
+      font-size: 0.68rem;
+    }
+
+    .swatch {
+      width: 9px;
+      height: 9px;
+      display: inline-block;
+      border: 1px solid currentColor;
+    }
+
+    .swatch-yellow { background: #ffff00; }
+    .swatch-red { background: #ff1e1e; }
+
+    /* =====================================================================
+       TRANSPORT & GLOBAL KIT SELECTOR BAR
+       ===================================================================== */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.85rem;
+      width: 100%;
+      max-width: 1040px;
+    }
+
+    button {
+      background: transparent;
+      color: var(--fg);
+      border: 1px solid var(--fg);
+      padding: 0.4rem 0.72rem;
+      font-family: inherit;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: background 0.1s, color 0.1s, border-color 0.1s;
+      text-transform: uppercase;
+      border-radius: 3px;
+    }
+
+    button:hover {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    button.active {
+      background: var(--fg);
+      color: var(--bg);
+      font-weight: bold;
+    }
+
+    button.accent-btn {
+      border-style: dashed;
+    }
+
+    .kit-group {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--fg-dim);
+      padding: 0.2rem;
+      gap: 0.22rem;
+      border-radius: 4px;
+      background: var(--panel-bg);
+    }
+
+    .kit-group-label {
+      font-size: 0.64rem;
+      color: var(--fg-dim);
+      padding: 0 0.35rem;
+      letter-spacing: 0.06em;
+    }
+
+    .kit-btn {
+      padding: 0.28rem 0.52rem;
+      font-size: 0.66rem;
+      border-color: var(--fg-dim);
+    }
+
+    .tempo-box {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      border: 1px solid var(--fg);
+      padding: 0.3rem 0.6rem;
+      border-radius: 3px;
+    }
+
+    .tempo-box label {
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+    }
+
+    .rec-group {
+      display: flex;
+      align-items: center;
+      border: 1px solid #ff3b30;
+      padding: 0.2rem 0.35rem;
+      gap: 0.28rem;
+      border-radius: 4px;
+      background: var(--panel-bg);
+    }
+
+    .rec-select {
+      background: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--fg-dim);
+      font-family: inherit;
+      font-size: 0.66rem;
+      padding: 0.24rem 0.35rem;
+      border-radius: 2px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .rec-btn {
+      border-color: #ff3b30;
+      color: #ff3b30;
+      font-weight: bold;
+      padding: 0.28rem 0.58rem;
+      font-size: 0.66rem;
+    }
+
+    .rec-btn:hover {
+      background: #ff3b30;
+      color: #000000;
+    }
+
+    .rec-btn.recording {
+      background: #ff3b30;
+      color: #000000;
+      animation: rec-pulse 0.8s infinite alternate;
+    }
+
+    @keyframes rec-pulse {
+      from { opacity: 1; }
+      to { opacity: 0.45; }
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 86px;
+      height: 4px;
+      background: var(--muted);
+      outline: none;
+      border-radius: 2px;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 11px;
+      height: 11px;
+      background: var(--fg);
+      cursor: pointer;
+      border-radius: 1px;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 11px;
+      height: 11px;
+      background: var(--fg);
+      cursor: pointer;
+      border-radius: 1px;
+      border: none;
+    }
+
+    .val-readout {
+      min-width: 2.5rem;
+      text-align: right;
+      font-size: 0.72rem;
+    }
+
+    /* =====================================================================
+       RACK PANELS: CHANNEL DSP INSPECTOR & MASTER DYNAMICS
+       ===================================================================== */
+    .rack {
+      width: 100%;
+      max-width: 1040px;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .panel {
+      border: 1px solid var(--fg);
+      background: var(--panel-bg);
+      padding: 0.68rem 0.82rem;
+      border-radius: 4px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .panel-title {
+      font-size: 0.7rem;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--fg-dim);
+      padding-bottom: 0.32rem;
+      margin-bottom: 0.58rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .panel-badge {
+      font-size: 0.62rem;
+      color: var(--fg-dim);
+    }
+
+    .inspector-engine-tabs {
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    .eng-tab {
+      padding: 0.18rem 0.45rem;
+      font-size: 0.62rem;
+      border-radius: 2px;
+    }
+
+    .knob-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.55rem 0.75rem;
+    }
+
+    .knob-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.48rem 0.8rem;
+    }
+
+    .knob-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+    }
+
+    .knob-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.64rem;
+      color: var(--fg-dim);
+      letter-spacing: 0.04em;
+    }
+
+    .knob-header span:last-child {
+      color: var(--fg);
+      font-weight: bold;
+    }
+
+    .knob-item input[type="range"] {
+      width: 100%;
+    }
+
+    .inspector-footer {
+      margin-top: 0.6rem;
+      padding-top: 0.45rem;
+      border-top: 1px dashed var(--fg-dim);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.63rem;
+      color: var(--fg-dim);
+    }
+
+    /* Gain Reduction & Peak Meters */
+    .meters {
+      margin-top: 0.58rem;
+      padding-top: 0.45rem;
+      border-top: 1px dashed var(--fg-dim);
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .meter-row {
+      display: grid;
+      grid-template-columns: 88px 1fr 48px;
+      align-items: center;
+      gap: 0.42rem;
+      font-size: 0.61rem;
+      letter-spacing: 0.05em;
+    }
+
+    .meter-track {
+      height: 6px;
+      background: var(--grid);
+      border: 1px solid var(--fg-dim);
+      overflow: hidden;
+      border-radius: 2px;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--fg);
+      transition: width 0.05s linear;
+    }
+
+    .meter-fill.limiter {
+      background: var(--accent-hit);
+    }
+
+    /* =====================================================================
+       8-CHANNEL STEP SEQUENCER MATRIX
+       ===================================================================== */
+    .machine {
+      width: 100%;
+      max-width: 1040px;
+      border: 1px solid var(--fg);
+      padding: 0.8rem;
+      background: var(--panel-bg);
+      border-radius: 4px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .step-rulers {
+      display: grid;
+      grid-template-columns: 162px 24px 24px 1fr;
+      gap: 0.4rem;
+      margin-bottom: 0.35rem;
+      font-size: 0.58rem;
+      color: var(--fg-dim);
+    }
+
+    .ruler-steps {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      gap: 3px;
+      text-align: center;
+    }
+
+    .ruler-steps span:nth-child(4n+1) {
+      color: var(--fg);
+      font-weight: bold;
+    }
+
+    .channel {
+      display: grid;
+      grid-template-columns: 162px 24px 24px 1fr;
+      gap: 0.4rem;
+      align-items: center;
+      margin-bottom: 0.42rem;
+      padding: 0.18rem 0.25rem;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      transition: border-color 0.1s, background 0.1s;
+    }
+
+    .channel.selected {
+      border-color: var(--fg);
+      background: rgba(255, 255, 0, 0.04);
+    }
+
+    [data-theme="red"] .channel.selected {
+      background: rgba(255, 30, 30, 0.06);
+    }
+
+    .channel:last-child {
+      margin-bottom: 0;
+    }
+
+    .channel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.3rem;
+      cursor: pointer;
+    }
+
+    .channel-label {
+      font-size: 0.71rem;
+      letter-spacing: 0.04em;
+      text-align: left;
+      overflow: hidden;
+    }
+
+    .channel-label:hover {
+      text-decoration: underline;
+    }
+
+    .channel-label .fx {
+      display: block;
+      font-size: 0.56rem;
+      color: var(--fg-dim);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .engine-badge {
+      font-size: 0.58rem;
+      font-weight: bold;
+      padding: 0.16rem 0.34rem;
+      border: 1px solid currentColor;
+      border-radius: 2px;
+      min-width: 34px;
+      text-align: center;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+    }
+
+    .engine-badge[data-eng="808"] {
+      color: var(--kit-808);
+    }
+    .engine-badge[data-eng="909"] {
+      color: var(--kit-909);
+    }
+    .engine-badge[data-eng="ZMB"] {
+      color: var(--kit-zmb);
+    }
+    .engine-badge[data-eng="SMP"] {
+      color: var(--kit-smp);
+    }
+
+    .mini-btn {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      font-size: 0.62rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-btn.muted {
+      background: var(--muted);
+      border-color: var(--muted);
+      color: var(--fg-dim);
+    }
+
+    .mini-btn.soloed {
+      background: var(--accent-hit);
+      border-color: var(--accent-hit);
+      color: var(--bg);
+      font-weight: bold;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      gap: 3px;
+    }
+
+    .step {
+      aspect-ratio: 1;
+      background: var(--grid);
+      border: 1px solid var(--fg-dim);
+      cursor: pointer;
+      transition: background 0.06s, border-color 0.06s;
+      min-height: 22px;
+      position: relative;
+      border-radius: 2px;
+    }
+
+    .step.on {
+      background: var(--active);
+      border-color: var(--active);
+    }
+
+    .step.accent {
+      background: var(--accent-hit);
+      border-color: var(--accent-hit);
+    }
+
+    .step.accent::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border: 1px solid var(--bg);
+    }
+
+    .step.playhead {
+      border-color: var(--playhead);
+      box-shadow: 0 0 0 1px var(--playhead), 0 0 8px var(--theme-glow);
+    }
+
+    .step:nth-child(4n+1) {
+      border-left-width: 2px;
+    }
+
+    /* =====================================================================
+       STATUS & FOOTER
+       ===================================================================== */
+    .randomizer-info {
+      margin-top: 0.75rem;
+      font-size: 0.68rem;
+      color: var(--fg-dim);
+      min-height: 1.2em;
+      text-align: center;
+      max-width: 1040px;
+    }
+
+    .footer {
+      margin-top: 0.55rem;
+      font-size: 0.65rem;
+      color: var(--fg-dim);
+      letter-spacing: 0.05em;
+      text-align: center;
+      max-width: 1040px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 820px) {
+      .rack {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .step-rulers,
+      .channel {
+        grid-template-columns: 112px 22px 22px 1fr;
+        gap: 0.25rem;
+      }
+      .channel-label {
+        font-size: 0.61rem;
+      }
+      .step {
+        min-height: 16px;
+      }
+      button {
+        padding: 0.34rem 0.5rem;
+        font-size: 0.64rem;
+      }
+      .knob-grid-3 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="brand-block">
+      <h1>ZOMBIE DRUMSTATION · 808 / 909 / ZMB</h1>
+      <div class="subtitle">8-Channel Hybrid DSP &amp; Sample Sequencer · TR-808 · TR-909 · ZombieSynth · Zombie Drumkit</div>
+    </div>
+    <div class="theme-switcher">
+      <button id="theme-yellow" class="theme-btn active" title="Acid Yellow Theme">
+        <span class="swatch swatch-yellow"></span>ACID YELLOW
+      </button>
+      <button id="theme-red" class="theme-btn" title="Zombie Red Theme">
+        <span class="swatch swatch-red"></span>ZOMBIE RED
+      </button>
+    </div>
+  </div>
+
+  <!-- TRANSPORT, GLOBAL KITS & GROOVE PRESETS -->
+  <div class="controls">
+    <button id="btn-play">Play</button>
+    <button id="btn-stop">Stop</button>
+    <button id="btn-clear">Clear</button>
+    <div class="kit-group" title="Load full 8-channel DSP or Sample kit preset">
+      <span class="kit-group-label">KIT:</span>
+      <button class="kit-btn" data-load-kit="808">TR-808</button>
+      <button class="kit-btn" data-load-kit="909">TR-909</button>
+      <button class="kit-btn" data-load-kit="ZMB">ZOMBIE</button>
+      <button class="kit-btn" data-load-kit="SMP" style="border-color:var(--kit-smp); color:var(--kit-smp);">ZOMBIE DRUMKIT</button>
+      <button class="kit-btn" data-load-kit="HYBRID">HYBRID</button>
+    </div>
+
+    <div class="kit-group" title="Load rhythm sequence pattern">
+      <span class="kit-group-label">BEAT:</span>
+      <button class="kit-btn" data-load-pat="electro">808 ELECTRO</button>
+      <button class="kit-btn" data-load-pat="techno">909 TECHNO</button>
+      <button class="kit-btn" data-load-pat="zombie">ZOMBIE IDM</button>
+    </div>
+
+    <button id="btn-mutate-kit" class="accent-btn">Mutate DSP</button>
+    <button id="btn-randomize-fx" class="accent-btn">FX Chaos</button>
+
+    <div class="tempo-box">
+      <label>BPM</label>
+      <input type="range" id="tempo" min="60" max="200" value="130" />
+      <span class="val-readout" id="bpm-display">130</span>
+    </div>
+
+    <div class="rec-group" title="Record master audio output as 16-bit, Mono, 44.1kHz WAV">
+      <select id="rec-bars" class="rec-select" aria-label="Number of bars to record">
+        <option value="1">1 BAR</option>
+        <option value="2" selected>2 BARS</option>
+        <option value="3">3 BARS</option>
+        <option value="4">4 BARS</option>
+      </select>
+      <button id="btn-record-wav" class="rec-btn">● REC WAV</button>
+    </div>
+  </div>
+
+  <!-- RACK: SELECTED CHANNEL DSP SYNTH EDITOR + MASTER DYNAMICS -->
+  <div class="rack">
+    <!-- Left Panel: Per-Channel DSP Percussion Synthesizer -->
+    <div class="panel">
+      <div class="panel-title">
+        <span id="inspector-title">CH 01 · BD (KICK) DSP</span>
+        <div class="inspector-engine-tabs">
+          <button class="eng-tab" data-set-eng="808">TR-808</button>
+          <button class="eng-tab" data-set-eng="909">TR-909</button>
+          <button class="eng-tab" data-set-eng="ZMB">ZMB SYNTH</button>
+          <button class="eng-tab" data-set-eng="SMP">ZMB KIT</button>
+        </div>
+      </div>
+
+      <div class="knob-grid-3">
+        <div class="knob-item">
+          <div class="knob-header">
+            <span>TUNE / PITCH</span>
+            <span id="val-ch-tune">50%</span>
+          </div>
+          <input type="range" id="ch-tune" min="0" max="100" value="50" />
+        </div>
+        <div class="knob-item">
+          <div class="knob-header">
+            <span>DECAY / TAIL</span>
+            <span id="val-ch-decay">55%</span>
+          </div>
+          <input type="range" id="ch-decay" min="5" max="100" value="55" />
+        </div>
+        <div class="knob-item">
+          <div class="knob-header">
+            <span>SNAP / CLICK</span>
+            <span id="val-ch-snap">60%</span>
+          </div>
+          <input type="range" id="ch-snap" min="0" max="100" value="60" />
+        </div>
+        <div class="knob-item">
+          <div class="knob-header">
+            <span>TONE / FM</span>
+            <span id="val-ch-tone">50%</span>
+          </div>
+          <input type="range" id="ch-tone" min="0" max="100" value="50" />
+        </div>
+        <div class="knob-item">
+          <div class="knob-header">
+            <span>DRIVE / GRIT</span>
+            <span id="val-ch-drive">35%</span>
+          </div>
+          <input type="range" id="ch-drive" min="0" max="100" value="35" />
+        </div>
+        <div class="knob-item">
+          <div class="knob-header">
+            <span>CH LEVEL</span>
+            <span id="val-ch-level">85%</span>
+          </div>
+          <input type="range" id="ch-level" min="0" max="120" value="85" />
+        </div>
+      </div>
+
+      <div class="inspector-footer">
+        <span id="inspector-desc">808 Bridge-T Sine Sub + Pitch Sweep</span>
+        <div style="display:flex; gap:0.35rem; align-items:center;">
+          <input type="file" id="sample-file-input" accept="audio/*" style="display:none;" />
+          <button id="btn-load-wav" style="padding:0.22rem 0.5rem; font-size:0.62rem;" title="Load custom WAV/MP3 sample onto selected channel">Load WAV</button>
+          <button id="btn-audition-ch" style="padding:0.22rem 0.5rem; font-size:0.62rem;">Trigger Hit</button>
+          <button id="btn-cycle-ch-fx" style="padding:0.22rem 0.5rem; font-size:0.62rem;">Cycle FX</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel: Groove Swing + Master Compressor & Brickwall Limiter -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>Master Bus &amp; Groove</span>
+        <span class="panel-badge">COMP &rarr; BRICKWALL LIMITER</span>
+      </div>
+      <div class="knob-grid-2">
+        <div class="knob-item">
+          <div class="knob-header">
+            <span>SHUFFLE / SWING</span>
+            <span id="val-swing">14%</span>
+          </div>
+          <input type="range" id="macro-swing" min="0" max="50" value="14" />
+        </div>
+        <div class="knob-item">
+          <div class="knob-header">
+            <span>BUS COMP THRESH</span>
+            <span id="val-comp-thresh">-15 dB</span>
+          </div>
+          <input type="range" id="comp-thresh" min="-36" max="0" value="-15" />
+        </div>
+        <div class="knob-item">
+          <div class="knob-header">
+            <span>LIMITER CEILING</span>
+            <span id="val-lim-ceil">-0.8 dB</span>
+          </div>
+          <input type="range" id="lim-ceil" min="-12" max="-0.1" step="0.1" value="-0.8" />
+        </div>
+        <div class="knob-item">
+          <div class="knob-header">
+            <span>MASTER OUTPUT</span>
+            <span id="val-master-gain">88%</span>
+          </div>
+          <input type="range" id="master-gain" min="0" max="125" value="88" />
+        </div>
+      </div>
+
+      <div class="meters">
+        <div class="meter-row">
+          <span>COMP GR</span>
+          <div class="meter-track"><div class="meter-fill" id="meter-comp-gr"></div></div>
+          <span id="readout-comp-gr">0.0 dB</span>
+        </div>
+        <div class="meter-row">
+          <span>LIMITER GR</span>
+          <div class="meter-track"><div class="meter-fill limiter" id="meter-lim-gr"></div></div>
+          <span id="readout-lim-gr">0.0 dB</span>
+        </div>
+        <div class="meter-row">
+          <span>MASTER PEAK</span>
+          <div class="meter-track"><div class="meter-fill" id="meter-peak"></div></div>
+          <span id="readout-peak">-&infin; dB</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8-CHANNEL STEP SEQUENCER MATRIX -->
+  <div class="machine" id="machine">
+    <div class="step-rulers">
+      <div>CHANNEL / ENGINE</div>
+      <div style="text-align:center;">M</div>
+      <div style="text-align:center;">S</div>
+      <div class="ruler-steps">
+        <span>1</span><span>2</span><span>3</span><span>4</span>
+        <span>5</span><span>6</span><span>7</span><span>8</span>
+        <span>9</span><span>10</span><span>11</span><span>12</span>
+        <span>13</span><span>14</span><span>15</span><span>16</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="randomizer-info" id="fx-info">
+    Click steps: 1x = Hit &middot; 2x = Accent (+Drive/Snap) &middot; 3x = Off &middot; Click engine badge [808 / 909 / ZMB / SMP] or "ZOMBIE DRUMKIT"
+  </div>
+
+  <div class="footer">
+    8 Channels &middot; 16 Steps &middot; TR-808 Analog &middot; TR-909 Hybrid &middot; ZombieDrums FM &middot; Zombie Drumkit Sample Engine &middot; Spacebar = Play/Stop
+  </div>
+
+  <script>
+    // =====================================================================
+    // 1. THEME SWITCHER (Acid Yellow vs Zombie Red)
+    // =====================================================================
+    const btnThemeYellow = document.getElementById("theme-yellow");
+    const btnThemeRed = document.getElementById("theme-red");
+
+    function setTheme(theme) {
+      if (theme === "red") {
+        document.documentElement.setAttribute("data-theme", "red");
+        btnThemeRed.classList.add("active");
+        btnThemeYellow.classList.remove("active");
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+        btnThemeYellow.classList.add("active");
+        btnThemeRed.classList.remove("active");
+      }
+      try { localStorage.setItem("zombie-drumstation-theme", theme); } catch (_) {}
+    }
+
+    btnThemeYellow.addEventListener("click", () => setTheme("yellow"));
+    btnThemeRed.addEventListener("click", () => setTheme("red"));
+
+    try {
+      if (localStorage.getItem("zombie-drumstation-theme") === "red") setTheme("red");
+    } catch (_) {}
+
+    // =====================================================================
+    // 2. CHANNEL ARCHITECTURE & MULTI-ENGINE DSP PRESETS (808 / 909 / ZMB)
+    // =====================================================================
+    const CHANNELS = [
+      { id: "bd", code: "01", name: "BD" },
+      { id: "sd", code: "02", name: "SD" },
+      { id: "lt", code: "03", name: "LT" },
+      { id: "mt", code: "04", name: "MT" },
+      { id: "ht", code: "05", name: "HT" },
+      { id: "ch", code: "06", name: "CH" },
+      { id: "oh", code: "07", name: "OH" },
+      { id: "cp", code: "08", name: "CP" }
+    ];
+    const ENGINE_ORDER = ["808", "909", "ZMB", "SMP"];
+    const STEPS = 16;
+    const FX_LIST = [
+      null, "RING MOD", "FOLDBACK", "BITCRUSH",
+      "COMB METAL", "STUTTER", "SLAP ECHO", "SHIMMER"
+    ];
+
+    const ENGINE_DESCRIPTIONS = {
+      "808": {
+        bd: "TR-808 Bridge-T Sine Sub + Long Decay Tail",
+        sd: "TR-808 Dual-Triangle Body + Filtered White Noise Snappy",
+        lt: "TR-808 Low Sine Tom + Pitch Envelope",
+        mt: "TR-808 Mid Sine Tom + Warm Saturation",
+        ht: "TR-808 Cross-Coupled Twin-Triangle Rimshot",
+        ch: "TR-808 6-Square Inharmonic Metallic Bandpass Hat",
+        oh: "TR-808 6-Square Long Metallic Open Hat",
+        cp: "TR-808 4-Burst Sawtooth Envelope + Bandpass Clap"
+      },
+      "909": {
+        bd: "TR-909 Punchy Triangle/Sine + Sharp Pitch Attack & Click",
+        sd: "TR-909 Twin-Oscillator Drum Body + Crisp High-Pass Noise",
+        lt: "TR-909 Punchy Low Tom + Pitch Bend & Transient Thump",
+        mt: "TR-909 Punchy Mid Tom + Harmonic Overdrive",
+        ht: "TR-909 Rimshot / High Tom Snap",
+        ch: "TR-909 Crisp High-Passed Metallic + Noise Closed Hat",
+        oh: "TR-909 Shimmering Open Hat with Bright Transient",
+        cp: "TR-909 Dense Multi-Tap Clap + Bright Noise Tail"
+      },
+      "ZMB": {
+        bd: "ZombieDrums Sub-FM Industrial Kick + Foldback Grit",
+        sd: "ZombieDrums Inharmonic FM Metal Snare + Glitch Burst",
+        lt: "ZombieDrums FM Resonant Bass Tom + Wavefold",
+        mt: "ZombieDrums Metallic Clang Tom + Ring Overtones",
+        ht: "ZombieDrums Laser FM Zap / Cowbell Shard",
+        ch: "ZombieDrums FM Glitch Needle Hat + Comb Bite",
+        oh: "ZombieDrums Shattered Cyber Cymbal Burst",
+        cp: "ZombieDrums Granular Stutter Clap + Metallic Tail"
+      },
+      "SMP": {
+        bd: "Zombie Drumkit Sample #01 · Heavy Sub-Crunch Kick",
+        sd: "Zombie Drumkit Sample #02 · Industrial Rim-Crack Snare",
+        lt: "Zombie Drumkit Sample #03 · Mutant Low Resonant Tom",
+        mt: "Zombie Drumkit Sample #04 · Metallic Mid Punch Tom",
+        ht: "Zombie Drumkit Sample #05 · Acid FM Laser Zap",
+        ch: "Zombie Drumkit Sample #06 · Crisp Digital Closed Hat",
+        oh: "Zombie Drumkit Sample #07 · Shimmering Noise Open Hat",
+        cp: "Zombie Drumkit Sample #08 · Layered Glitch Handclap"
+      }
+    };
+
+    // Per-channel state: engine ("808" | "909" | "ZMB" | "SMP") + normalized 0..100 parameters
+    const channelState = [
+      { engine: "808", tune: 42, decay: 68, snap: 45, tone: 35, drive: 28, level: 95 },
+      { engine: "909", tune: 52, decay: 46, snap: 72, tone: 58, drive: 36, level: 86 },
+      { engine: "808", tune: 45, decay: 54, snap: 40, tone: 30, drive: 25, level: 80 },
+      { engine: "909", tune: 50, decay: 48, snap: 55, tone: 48, drive: 32, level: 80 },
+      { engine: "ZMB", tune: 62, decay: 38, snap: 80, tone: 75, drive: 52, level: 78 },
+      { engine: "909", tune: 55, decay: 24, snap: 70, tone: 65, drive: 30, level: 76 },
+      { engine: "808", tune: 48, decay: 62, snap: 50, tone: 60, drive: 28, level: 74 },
+      { engine: "ZMB", tune: 54, decay: 52, snap: 76, tone: 70, drive: 48, level: 82 }
+    ];
+
+    let selectedChannel = 0;
+    let audioCtx = null;
+    let isPlaying = false;
+    let currentStep = 0;
+    let nextNoteTime = 0;
+    let timerID = null;
+    let tempo = 130;
+    let swingAmount = 0.14;
+
+    const lookahead = 20;
+    const scheduleAhead = 0.09;
+
+    const pattern = CHANNELS.map(() => Array(STEPS).fill(0));
+    const muted = CHANNELS.map(() => false);
+    const soloed = CHANNELS.map(() => false);
+    const channelFX = CHANNELS.map(() => ({ name: null, params: {} }));
+
+    const masterSettings = {
+      compThresh: -15,
+      compRatio: 5.5,
+      limCeil: -0.8,
+      outputGain: 0.88
+    };
+
+    // =====================================================================
+    // 3. MASTER AUDIO BUS (Bus -> Saturator -> Compressor -> Limiter -> Out)
+    // =====================================================================
+    let masterBus = null;
+    let busComp = null;
+    let compMakeup = null;
+    let brickwallLimiter = null;
+    let masterGainNode = null;
+    let masterAnalyser = null;
+    let analyserData = null;
+    let recProcessor = null;
+    let recZeroGain = null;
+
+    // WAV Recorder State (16-bit PCM, Mono, 44100 Hz)
+    const TARGET_WAV_RATE = 44100;
+    let isRecordingWav = false;
+    let recBarsTarget = 2;
+    let recStartTime = 0;
+    let recEndTime = 0;
+    let recChunks = [];
+    let recTotalSamples = 0;
+
+    function makeDistortionCurve(amount, mode = "tanh") {
+      const n = 512;
+      const curve = new Float32Array(n);
+      const k = Math.max(1, amount);
+      for (let i = 0; i < n; i++) {
+        const x = (i * 2) / (n - 1) - 1;
+        if (mode === "fold") {
+          curve[i] = Math.sin(x * (1 + k * 0.08));
+        } else {
+          curve[i] = ((Math.PI + k) * x) / (Math.PI + k * Math.abs(x));
+        }
+      }
+      return curve;
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        masterBus = audioCtx.createGain();
+        masterBus.gain.value = 0.9;
+
+        const busSat = audioCtx.createWaveShaper();
+        busSat.curve = makeDistortionCurve(5, "tanh");
+        busSat.oversample = "2x";
+
+        busComp = audioCtx.createDynamicsCompressor();
+        busComp.threshold.value = masterSettings.compThresh;
+        busComp.knee.value = 6;
+        busComp.ratio.value = masterSettings.compRatio;
+        busComp.attack.value = 0.004;
+        busComp.release.value = 0.11;
+
+        compMakeup = audioCtx.createGain();
+        compMakeup.gain.value = 1.22;
+
+        brickwallLimiter = audioCtx.createDynamicsCompressor();
+        brickwallLimiter.threshold.value = masterSettings.limCeil;
+        brickwallLimiter.knee.value = 0;
+        brickwallLimiter.ratio.value = 20;
+        brickwallLimiter.attack.value = 0.0008;
+        brickwallLimiter.release.value = 0.045;
+
+        masterGainNode = audioCtx.createGain();
+        masterGainNode.gain.value = masterSettings.outputGain;
+
+        masterAnalyser = audioCtx.createAnalyser();
+        masterAnalyser.fftSize = 256;
+        analyserData = new Float32Array(masterAnalyser.fftSize);
+
+        masterBus.connect(busSat);
+        busSat.connect(busComp);
+        busComp.connect(compMakeup);
+        compMakeup.connect(brickwallLimiter);
+        brickwallLimiter.connect(masterGainNode);
+        masterGainNode.connect(masterAnalyser);
+        masterAnalyser.connect(audioCtx.destination);
+
+        // Tap post-limiter master output for sample-accurate WAV capture
+        recProcessor = audioCtx.createScriptProcessor(2048, 2, 1);
+        recZeroGain = audioCtx.createGain();
+        recZeroGain.gain.value = 0;
+        recProcessor.onaudioprocess = handleWavAudioProcess;
+        masterGainNode.connect(recProcessor);
+        recProcessor.connect(recZeroGain);
+        recZeroGain.connect(audioCtx.destination);
+
+        startMeterLoop();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    // =====================================================================
+    // 3B. 16-BIT / MONO / 44100 HZ WAV BAR RECORDER & ENCODER
+    // =====================================================================
+    function handleWavAudioProcess(e) {
+      if (!isRecordingWav || !audioCtx) return;
+
+      const sr = audioCtx.sampleRate;
+      const inL = e.inputBuffer.getChannelData(0);
+      const inR = e.inputBuffer.numberOfChannels > 1 ? e.inputBuffer.getChannelData(1) : inL;
+      const blockLen = inL.length;
+      const blockEndTime = e.playbackTime || audioCtx.currentTime;
+      const blockStartTime = blockEndTime - blockLen / sr;
+
+      if (blockEndTime <= recStartTime) return;
+
+      const startIdx = Math.max(0, Math.floor((recStartTime - blockStartTime) * sr));
+      const endIdx = Math.min(blockLen, Math.ceil((recEndTime - blockStartTime) * sr));
+
+      if (endIdx > startIdx) {
+        const slice = new Float32Array(endIdx - startIdx);
+        for (let i = startIdx, j = 0; i < endIdx; i++, j++) {
+          // Sum stereo to mono with -3dB headroom safety
+          slice[j] = 0.5 * (inL[i] + inR[i]);
+        }
+        recChunks.push(slice);
+        recTotalSamples += slice.length;
+      }
+
+      if (blockEndTime >= recEndTime) {
+        finalizeWavRecording();
+      }
+    }
+
+    function resampleLinearMono(samples, srcRate, dstRate) {
+      if (srcRate === dstRate || samples.length === 0) return samples;
+      const ratio = srcRate / dstRate;
+      const outLen = Math.max(1, Math.round(samples.length / ratio));
+      const out = new Float32Array(outLen);
+      for (let i = 0; i < outLen; i++) {
+        const pos = i * ratio;
+        const idx = Math.floor(pos);
+        const frac = pos - idx;
+        const s0 = samples[idx] || 0;
+        const s1 = samples[Math.min(samples.length - 1, idx + 1)] || 0;
+        out[i] = s0 + (s1 - s0) * frac;
+      }
+      return out;
+    }
+
+    function encodeWav16BitMono(monoSamples, sampleRate) {
+      const numSamples = monoSamples.length;
+      const dataBytes = numSamples * 2;
+      const buffer = new ArrayBuffer(44 + dataBytes);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      };
+
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + dataBytes, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);           // PCM chunk size
+      view.setUint16(20, 1, true);            // AudioFormat = 1 (PCM)
+      view.setUint16(22, 1, true);            // NumChannels = 1 (Mono)
+      view.setUint32(24, sampleRate, true);   // SampleRate = 44100
+      view.setUint32(28, sampleRate * 2, true); // ByteRate = SampleRate * BlockAlign
+      view.setUint16(32, 2, true);            // BlockAlign = 2 bytes
+      view.setUint16(34, 16, true);           // BitsPerSample = 16
+      writeStr(36, "data");
+      view.setUint32(40, dataBytes, true);
+
+      let offset = 44;
+      for (let i = 0; i < numSamples; i++) {
+        const clamped = Math.max(-1, Math.min(1, monoSamples[i]));
+        const int16 = clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff;
+        view.setInt16(offset, int16, true);
+        offset += 2;
+      }
+
+      return new Blob([buffer], { type: "audio/wav" });
+    }
+
+    function startWavBarRecording() {
+      const ctx = ensureAudio();
+      if (isRecordingWav) {
+        finalizeWavRecording();
+        return;
+      }
+
+      recBarsTarget = parseInt(document.getElementById("rec-bars").value, 10) || 2;
+      const secondsPerBar = (60.0 / tempo) * 4; // 4/4 time (16 sixteenth-note steps)
+      const totalDuration = secondsPerBar * recBarsTarget;
+
+      // Sync recording window to the next bar downbeat if playing, or start immediately
+      if (isPlaying) {
+        const stepsRemaining = (STEPS - currentStep) % STEPS;
+        const secondsPerStep = 60.0 / tempo / 4;
+        recStartTime = nextNoteTime + stepsRemaining * secondsPerStep;
+      } else {
+        recStartTime = ctx.currentTime + 0.05;
+        isPlaying = true;
+        currentStep = 0;
+        nextNoteTime = recStartTime;
+        document.getElementById("btn-play").classList.add("active");
+        scheduler();
+      }
+
+      recEndTime = recStartTime + totalDuration;
+      recChunks = [];
+      recTotalSamples = 0;
+      isRecordingWav = true;
+
+      const recBtn = document.getElementById("btn-record-wav");
+      recBtn.classList.add("recording");
+      recBtn.textContent = `■ REC ${recBarsTarget}B...`;
+      document.getElementById("fx-info").textContent =
+        `Recording ${recBarsTarget} bar${recBarsTarget > 1 ? "s" : ""} (${totalDuration.toFixed(2)}s) @ ${tempo} BPM -> 16-bit / Mono / 44100 Hz WAV...`;
+    }
+
+    function finalizeWavRecording() {
+      if (!isRecordingWav) return;
+      isRecordingWav = false;
+
+      const recBtn = document.getElementById("btn-record-wav");
+      recBtn.classList.remove("recording");
+      recBtn.textContent = "● REC WAV";
+
+      if (recTotalSamples === 0) return;
+
+      const merged = new Float32Array(recTotalSamples);
+      let pos = 0;
+      for (const chunk of recChunks) {
+        merged.set(chunk, pos);
+        pos += chunk.length;
+      }
+      recChunks = [];
+
+      const resampled = resampleLinearMono(merged, audioCtx.sampleRate, TARGET_WAV_RATE);
+      const wavBlob = encodeWav16BitMono(resampled, TARGET_WAV_RATE);
+      const url = URL.createObjectURL(wavBlob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `zombie-drumstation-${recBarsTarget}bars-${tempo}bpm-16bit-mono-44k.wav`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+      document.getElementById("fx-info").textContent =
+        `Exported ${recBarsTarget} bar${recBarsTarget > 1 ? "s" : ""} WAV (${(resampled.length / TARGET_WAV_RATE).toFixed(2)}s · 16-bit PCM · Mono · 44100 Hz)`;
+    }
+
+    function updateMasterDynamics() {
+      if (!audioCtx || !busComp) return;
+      const now = audioCtx.currentTime;
+      busComp.threshold.setTargetAtTime(masterSettings.compThresh, now, 0.015);
+      busComp.ratio.setTargetAtTime(masterSettings.compRatio, now, 0.015);
+      const autoMakeup = 1 + Math.max(0, (-masterSettings.compThresh - 10) * 0.022);
+      compMakeup.gain.setTargetAtTime(autoMakeup, now, 0.02);
+      brickwallLimiter.threshold.setTargetAtTime(masterSettings.limCeil, now, 0.01);
+      masterGainNode.gain.setTargetAtTime(masterSettings.outputGain, now, 0.015);
+    }
+
+    function startMeterLoop() {
+      const compFill = document.getElementById("meter-comp-gr");
+      const compText = document.getElementById("readout-comp-gr");
+      const limFill = document.getElementById("meter-lim-gr");
+      const limText = document.getElementById("readout-lim-gr");
+      const peakFill = document.getElementById("meter-peak");
+      const peakText = document.getElementById("readout-peak");
+
+      function tick() {
+        if (audioCtx && busComp && brickwallLimiter && masterAnalyser) {
+          const cGr = Math.abs(Math.min(0, busComp.reduction || 0));
+          compFill.style.width = Math.min(100, (cGr / 18) * 100) + "%";
+          compText.textContent = cGr.toFixed(1) + " dB";
+
+          const lGr = Math.abs(Math.min(0, brickwallLimiter.reduction || 0));
+          limFill.style.width = Math.min(100, (lGr / 12) * 100) + "%";
+          limText.textContent = lGr.toFixed(1) + " dB";
+
+          masterAnalyser.getFloatTimeDomainData(analyserData);
+          let peak = 0;
+          for (let i = 0; i < analyserData.length; i++) {
+            const v = Math.abs(analyserData[i]);
+            if (v > peak) peak = v;
+          }
+          const db = peak > 0.00001 ? 20 * Math.log10(peak) : -60;
+          const pct = Math.max(0, Math.min(100, ((db + 48) / 48) * 100));
+          peakFill.style.width = pct + "%";
+          peakText.textContent = db <= -58 ? "-∞ dB" : db.toFixed(1) + " dB";
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // =====================================================================
+    // 4. ZOMBIE DRUMKIT SAMPLE BANK + MULTI-ENGINE DSP SYNTHESIS
+    // =====================================================================
+    let noiseBuffer = null;
+    function getNoiseBuffer() {
+      if (noiseBuffer) return noiseBuffer;
+      const ctx = ensureAudio();
+      const len = ctx.sampleRate * 2.0;
+      noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      return noiseBuffer;
+    }
+
+    // 8 High-Definition PCM AudioBuffers for the ZOMBIE DRUMKIT
+    const zombieSampleBuffers = Array(CHANNELS.length).fill(null);
+    const zombieSampleNames = [
+      "ZMB_KICK_01.WAV",
+      "ZMB_SNARE_02.WAV",
+      "ZMB_LOWTOM_03.WAV",
+      "ZMB_MIDTOM_04.WAV",
+      "ZMB_ZAP_05.WAV",
+      "ZMB_CLHAT_06.WAV",
+      "ZMB_OPHAT_07.WAV",
+      "ZMB_CLAP_08.WAV"
+    ];
+
+    function buildZombieDrumkitSamples(ctx) {
+      if (zombieSampleBuffers[0]) return;
+      const sr = ctx.sampleRate;
+
+      const renderPCM = (durSec, fn) => {
+        const len = Math.floor(sr * durSec);
+        const buf = ctx.createBuffer(1, len, sr);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          ch[i] = fn(i / sr, i, len);
+        }
+        return buf;
+      };
+
+      // 01: Zombie Heavy Sub-Crunch Kick
+      zombieSampleBuffers[0] = renderPCM(0.68, (t) => {
+        const freq = 42 + 195 * Math.exp(-t * 36) + 28 * Math.exp(-t * 9);
+        const phase = 2 * Math.PI * (42 * t - (195 / 36) * Math.exp(-t * 36) - (28 / 9) * Math.exp(-t * 9));
+        const sub = Math.sin(phase) * Math.exp(-t * 4.4);
+        const click = (Math.random() * 2 - 1) * Math.exp(-t * 240) * 0.65;
+        return Math.tanh((sub * 1.45 + click) * 1.35);
+      });
+
+      // 02: Zombie Industrial Rim-Crack Snare
+      zombieSampleBuffers[1] = renderPCM(0.42, (t) => {
+        const body1 = Math.sin(2 * Math.PI * (182 + 130 * Math.exp(-t * 45)) * t) * Math.exp(-t * 16);
+        const body2 = Math.sin(2 * Math.PI * 318 * t) * Math.exp(-t * 22) * 0.5;
+        const metal = Math.sin(2 * Math.PI * 890 * t + 2.4 * Math.sin(2 * Math.PI * 1410 * t)) * Math.exp(-t * 26) * 0.45;
+        const snareNoise = (Math.random() * 2 - 1) * Math.exp(-t * 11.5) * 0.85;
+        return Math.tanh((body1 + body2 + metal + snareNoise) * 1.4);
+      });
+
+      // 03: Zombie Mutant Low Resonant Tom
+      zombieSampleBuffers[2] = renderPCM(0.52, (t) => {
+        const f = 76 + 88 * Math.exp(-t * 24);
+        const mod = Math.sin(2 * Math.PI * (f * 1.732) * t) * Math.exp(-t * 18) * 1.6;
+        const sig = Math.sin(2 * Math.PI * f * t + mod) * Math.exp(-t * 6.5);
+        return Math.sin(sig * 1.55); // subtle wavefold
+      });
+
+      // 04: Zombie Metallic Mid Punch Tom
+      zombieSampleBuffers[3] = renderPCM(0.44, (t) => {
+        const f = 132 + 115 * Math.exp(-t * 28);
+        const mod = Math.sin(2 * Math.PI * (f * 2.414) * t) * Math.exp(-t * 20) * 1.9;
+        const sig = Math.sin(2 * Math.PI * f * t + mod) * Math.exp(-t * 8.2);
+        return Math.tanh(sig * 1.6);
+      });
+
+      // 05: Zombie Acid FM Laser Zap
+      zombieSampleBuffers[4] = renderPCM(0.32, (t) => {
+        const f = 140 + 1350 * Math.exp(-t * 22);
+        const mod = Math.sin(2 * Math.PI * (f * 1.5) * t) * 2.2 * Math.exp(-t * 12);
+        const sig = Math.sin(2 * Math.PI * f * t + mod) * Math.exp(-t * 11);
+        return Math.tanh(sig * 1.4);
+      });
+
+      // 06: Zombie Crisp Digital Closed Hat
+      zombieSampleBuffers[5] = renderPCM(0.14, (t) => {
+        const ratios = [1, 1.414, 1.732, 2.236, 2.828, 3.316];
+        let m = 0;
+        for (let r of ratios) m += Math.sign(Math.sin(2 * Math.PI * 4600 * r * t));
+        const noise = (Math.random() * 2 - 1) * 0.7;
+        return ((m / 6) * 0.65 + noise * 0.55) * Math.exp(-t * 46);
+      });
+
+      // 07: Zombie Shimmering Noise Open Hat
+      zombieSampleBuffers[6] = renderPCM(0.58, (t) => {
+        const ratios = [1, 1.342, 1.618, 2.09, 2.663, 3.141];
+        let m = 0;
+        for (let r of ratios) m += Math.sign(Math.sin(2 * Math.PI * 4150 * r * t));
+        const noise = (Math.random() * 2 - 1) * 0.75;
+        return ((m / 6) * 0.6 + noise * 0.6) * Math.exp(-t * 6.8);
+      });
+
+      // 08: Zombie Layered Glitch Handclap
+      zombieSampleBuffers[7] = renderPCM(0.46, (t) => {
+        const burst =
+          (t < 0.011 ? Math.exp(-t * 180) : 0) +
+          (t >= 0.011 && t < 0.022 ? Math.exp(-(t - 0.011) * 180) * 0.9 : 0) +
+          (t >= 0.022 && t < 0.033 ? Math.exp(-(t - 0.022) * 180) * 0.85 : 0) +
+          (t >= 0.033 ? Math.exp(-(t - 0.033) * 10.5) * 0.95 : 0);
+        const metallic = Math.sin(2 * Math.PI * 1680 * t) * 0.22;
+        const n = (Math.random() * 2 - 1 + metallic) * burst;
+        return Math.tanh(n * 1.5);
+      });
+    }
+
+    // Classic 6-oscillator metallic square bank (used in TR-808 & TR-909 hats/cymbals)
+    function createMetallicSquareBank(ctx, time, baseFreq, decay, gainLevel, qVal = 2.0, ratios = [1.0, 1.447, 1.617, 1.926, 2.502, 2.663]) {
+      const mix = ctx.createGain();
+      mix.gain.value = 0.16;
+
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(Math.min(13000, baseFreq), time);
+      bp.Q.value = qVal;
+
+      const hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.setValueAtTime(Math.min(9500, baseFreq * 0.72), time);
+
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(gainLevel, time);
+      env.gain.exponentialRampToValueAtTime(0.0008, time + Math.max(0.025, decay));
+
+      ratios.forEach((r) => {
+        const osc = ctx.createOscillator();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(Math.min(14500, baseFreq * r), time);
+        osc.connect(mix);
+        osc.start(time);
+        osc.stop(time + decay + 0.03);
+      });
+
+      mix.connect(bp);
+      bp.connect(hp);
+      hp.connect(env);
+      return env;
+    }
+
+    // Sharp transient click/beater impulse
+    function createTransientClick(ctx, time, snapNorm, startFreq = 3200, endFreq = 160) {
+      if (snapNorm <= 0.02) return null;
+      const osc = ctx.createOscillator();
+      const hp = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(startFreq, time);
+      osc.frequency.exponentialRampToValueAtTime(endFreq, time + 0.014);
+
+      hp.type = "highpass";
+      hp.frequency.value = 750;
+
+      g.gain.setValueAtTime(0.65 * snapNorm, time);
+      g.gain.exponentialRampToValueAtTime(0.0008, time + 0.016);
+
+      osc.connect(hp);
+      hp.connect(g);
+      osc.start(time);
+      osc.stop(time + 0.02);
+      return g;
+    }
+
+    function playVoice(ci, time, accentMult = 1.0) {
+      const ctx = ensureAudio();
+      const st = channelState[ci];
+      const chId = CHANNELS[ci].id;
+      const eng = st.engine;
+
+      const tuneN = st.tune / 100;   // 0..1
+      const decayN = st.decay / 100; // 0..1
+      const snapN = Math.min(1.4, (st.snap / 100) * accentMult);
+      const toneN = st.tone / 100;
+      const driveN = Math.min(1.4, (st.drive / 100) * accentMult);
+      const levelN = (st.level / 100) * accentMult;
+
+      const voicePre = ctx.createGain();
+      const shaper = ctx.createWaveShaper();
+      const driveAmt = 2 + driveN * (eng === "ZMB" ? 58 : 24);
+      shaper.curve = makeDistortionCurve(driveAmt, eng === "ZMB" && driveN > 0.65 ? "fold" : "tanh");
+      shaper.oversample = "2x";
+
+      const chOut = ctx.createGain();
+      chOut.gain.value = levelN * 0.78;
+
+      // -------------------------------------------------------------------
+      // ZOMBIE DRUMKIT SAMPLE PLAYBACK ENGINE ("SMP")
+      // -------------------------------------------------------------------
+      if (eng === "SMP") {
+        buildZombieDrumkitSamples(ctx);
+        const buf = zombieSampleBuffers[ci];
+        if (buf) {
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+
+          // TUNE knob controls playback pitch rate (0.5x to 1.85x)
+          const playbackRate = 0.5 + tuneN * 1.35;
+          src.playbackRate.setValueAtTime(playbackRate, time);
+
+          // TONE knob sweeps a resonant multimode filter
+          const filt = ctx.createBiquadFilter();
+          filt.type = toneN < 0.45 ? "lowpass" : "peaking";
+          if (filt.type === "lowpass") {
+            filt.frequency.setValueAtTime(650 + toneN * 14000, time);
+            filt.Q.value = 1.8;
+          } else {
+            filt.frequency.setValueAtTime(1200 + toneN * 5200, time);
+            filt.Q.value = 2.2;
+            filt.gain.value = (toneN - 0.45) * 16;
+          }
+
+          // DECAY knob shapes sample amplitude tail
+          const maxDur = buf.duration / playbackRate;
+          const tailDur = Math.max(0.04, maxDur * (0.15 + decayN * 0.95));
+          const env = ctx.createGain();
+          env.gain.setValueAtTime(1.05, time);
+          env.gain.setValueAtTime(1.05, time + tailDur * 0.55);
+          env.gain.exponentialRampToValueAtTime(0.0008, time + tailDur);
+
+          src.connect(filt);
+          filt.connect(env);
+          env.connect(voicePre);
+          src.start(time);
+          src.stop(time + tailDur + 0.02);
+
+          // SNAP knob layers a crisp transient beater click onto the sample
+          const click = createTransientClick(ctx, time, snapN * 0.75, 4200, 180);
+          if (click) click.connect(voicePre);
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // CHANNEL 01: BASS DRUM (BD)
+      // -------------------------------------------------------------------
+      else if (chId === "bd") {
+        if (eng === "808") {
+          // TR-808: Deep Bridge-T style pure sine + long sub tail
+          const baseFreq = 36 + tuneN * 32; // 36Hz - 68Hz
+          const decay = 0.24 + decayN * 0.85;
+          const osc = ctx.createOscillator();
+          const env = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(baseFreq * (1.8 + snapN * 1.4), time);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq, time + 0.045);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.84, time + decay);
+
+          env.gain.setValueAtTime(1.05, time);
+          env.gain.exponentialRampToValueAtTime(0.0008, time + decay);
+
+          osc.connect(env);
+          env.connect(voicePre);
+          osc.start(time);
+          osc.stop(time + decay + 0.04);
+
+          const click = createTransientClick(ctx, time, snapN * 0.55, 1800, 120);
+          if (click) click.connect(voicePre);
+        } else if (eng === "909") {
+          // TR-909: Punchy triangle-sine body + steep pitch sweep + beater click
+          const baseFreq = 44 + tuneN * 34; // 44Hz - 78Hz
+          const decay = 0.16 + decayN * 0.45;
+          const osc = ctx.createOscillator();
+          const lp = ctx.createBiquadFilter();
+          const env = ctx.createGain();
+
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(baseFreq * (2.6 + snapN * 1.8), time);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.15, time + 0.025);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.88, time + decay);
+
+          lp.type = "lowpass";
+          lp.frequency.setValueAtTime(420 + toneN * 1400, time);
+          lp.frequency.exponentialRampToValueAtTime(140 + toneN * 260, time + decay);
+
+          env.gain.setValueAtTime(1.05, time);
+          env.gain.exponentialRampToValueAtTime(0.0008, time + decay);
+
+          osc.connect(lp);
+          lp.connect(env);
+          env.connect(voicePre);
+          osc.start(time);
+          osc.stop(time + decay + 0.04);
+
+          const click = createTransientClick(ctx, time, snapN * 1.1, 3400, 220);
+          if (click) click.connect(voicePre);
+        } else {
+          // ZOMBIE: Sub-FM Industrial Kick with Inharmonic Modulator
+          const baseFreq = 38 + tuneN * 38;
+          const decay = 0.18 + decayN * 0.65;
+          const carrier = ctx.createOscillator();
+          const mod = ctx.createOscillator();
+          const modGain = ctx.createGain();
+          const env = ctx.createGain();
+
+          carrier.type = "sine";
+          carrier.frequency.setValueAtTime(baseFreq * (2.8 + snapN * 1.5), time);
+          carrier.frequency.exponentialRampToValueAtTime(baseFreq, time + 0.04);
+
+          mod.type = "sawtooth";
+          mod.frequency.setValueAtTime(baseFreq * (1.414 + toneN * 1.6), time);
+          modGain.gain.setValueAtTime(90 + toneN * 280, time);
+          modGain.gain.exponentialRampToValueAtTime(1.0, time + 0.07);
+
+          env.gain.setValueAtTime(1.0, time);
+          env.gain.exponentialRampToValueAtTime(0.0008, time + decay);
+
+          mod.connect(modGain);
+          modGain.connect(carrier.frequency);
+          carrier.connect(env);
+          env.connect(voicePre);
+          carrier.start(time);
+          mod.start(time);
+          carrier.stop(time + decay + 0.04);
+          mod.stop(time + decay + 0.04);
+
+          const click = createTransientClick(ctx, time, snapN * 1.2, 4600, 180);
+          if (click) click.connect(voicePre);
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // CHANNEL 02: SNARE DRUM (SD)
+      // -------------------------------------------------------------------
+      else if (chId === "sd") {
+        const baseFreq = 145 + tuneN * 95;
+        const decay = 0.09 + decayN * 0.34;
+
+        // Dual tonal shell oscillators (classic 808/909 twin-body topology)
+        [1.0, eng === "808" ? 1.51 : eng === "909" ? 1.62 : 2.13].forEach((mult, idx) => {
+          const osc = ctx.createOscillator();
+          const bodyEnv = ctx.createGain();
+          osc.type = eng === "909" && idx === 0 ? "triangle" : "sine";
+          osc.frequency.setValueAtTime(baseFreq * mult * (1.35 + snapN * 0.4), time);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * mult, time + 0.032);
+
+          bodyEnv.gain.setValueAtTime(idx === 0 ? 0.58 : 0.36, time);
+          bodyEnv.gain.exponentialRampToValueAtTime(0.0008, time + decay * 0.62);
+
+          osc.connect(bodyEnv);
+          bodyEnv.connect(voicePre);
+          osc.start(time);
+          osc.stop(time + decay + 0.03);
+        });
+
+        // Snare wire noise generator
+        const noise = ctx.createBufferSource();
+        noise.buffer = getNoiseBuffer();
+        const filt = ctx.createBiquadFilter();
+        filt.type = eng === "909" ? "highpass" : "bandpass";
+        filt.frequency.value = (eng === "808" ? 1400 : 2100) + toneN * 2600;
+        filt.Q.value = eng === "808" ? 1.1 : 1.6;
+
+        const nEnv = ctx.createGain();
+        nEnv.gain.setValueAtTime(0.45 + toneN * 0.45, time);
+        nEnv.gain.exponentialRampToValueAtTime(0.0008, time + decay);
+
+        noise.connect(filt);
+        filt.connect(nEnv);
+        nEnv.connect(voicePre);
+        noise.start(time);
+        noise.stop(time + decay + 0.04);
+
+        if (eng === "ZMB") {
+          const metal = createMetallicSquareBank(ctx, time, baseFreq * 3.1, decay * 0.85, 0.48 * toneN, 3.0);
+          metal.connect(voicePre);
+        }
+
+        const click = createTransientClick(ctx, time, snapN * 0.85, 4200, 320);
+        if (click) click.connect(voicePre);
+      }
+
+      // -------------------------------------------------------------------
+      // CHANNELS 03 & 04: LOW TOM (LT) & MID TOM (MT)
+      // -------------------------------------------------------------------
+      else if (chId === "lt" || chId === "mt") {
+        const rootBase = chId === "lt" ? 68 : 112;
+        const baseFreq = rootBase + tuneN * (chId === "lt" ? 55 : 85);
+        const decay = 0.12 + decayN * 0.44;
+
+        const carrier = ctx.createOscillator();
+        const env = ctx.createGain();
+        carrier.type = eng === "808" ? "sine" : "triangle";
+        carrier.frequency.setValueAtTime(baseFreq * (1.45 + snapN * 0.7), time);
+        carrier.frequency.exponentialRampToValueAtTime(baseFreq, time + 0.048);
+        carrier.frequency.exponentialRampToValueAtTime(baseFreq * 0.85, time + decay);
+
+        env.gain.setValueAtTime(0.85, time);
+        env.gain.exponentialRampToValueAtTime(0.0008, time + decay);
+
+        if (eng === "ZMB") {
+          const mod = ctx.createOscillator();
+          const modGain = ctx.createGain();
+          mod.type = "square";
+          mod.frequency.setValueAtTime(baseFreq * (1.732 + toneN * 1.5), time);
+          modGain.gain.setValueAtTime(110 + toneN * 260, time);
+          modGain.gain.exponentialRampToValueAtTime(1.0, time + decay * 0.7);
+          mod.connect(modGain);
+          modGain.connect(carrier.frequency);
+          mod.start(time);
+          mod.stop(time + decay + 0.03);
+        } else if (eng === "909") {
+          // 909 Tom subtle noise attack transient
+          const noise = ctx.createBufferSource();
+          noise.buffer = getNoiseBuffer();
+          const bp = ctx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.value = baseFreq * 3.5;
+          const nEnv = ctx.createGain();
+          nEnv.gain.setValueAtTime(0.28 * snapN, time);
+          nEnv.gain.exponentialRampToValueAtTime(0.001, time + 0.035);
+          noise.connect(bp);
+          bp.connect(nEnv);
+          nEnv.connect(voicePre);
+          noise.start(time);
+          noise.stop(time + 0.045);
+        }
+
+        carrier.connect(env);
+        env.connect(voicePre);
+        carrier.start(time);
+        carrier.stop(time + decay + 0.04);
+      }
+
+      // -------------------------------------------------------------------
+      // CHANNEL 05: RIMSHOT / ZAP / COWBELL (HT)
+      // -------------------------------------------------------------------
+      else if (chId === "ht") {
+        const baseFreq = 260 + tuneN * 340;
+        const decay = 0.04 + decayN * 0.28;
+
+        if (eng === "808" || eng === "909") {
+          // Cross-coupled twin resonator Rimshot / Cowbell hybrid
+          const f1 = eng === "808" ? 540 * (0.7 + tuneN * 0.7) : 440 * (0.7 + tuneN * 0.7);
+          const f2 = eng === "808" ? f1 * 1.481 : f1 * 1.68;
+          const bp = ctx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.value = f1 * (1.1 + toneN * 1.2);
+          bp.Q.value = eng === "808" ? 3.2 : 2.2;
+
+          const env = ctx.createGain();
+          env.gain.setValueAtTime(0.85, time);
+          env.gain.exponentialRampToValueAtTime(0.0008, time + decay);
+
+          [f1, f2].forEach((f) => {
+            const osc = ctx.createOscillator();
+            osc.type = eng === "808" ? "square" : "triangle";
+            osc.frequency.setValueAtTime(f, time);
+            osc.connect(bp);
+            osc.start(time);
+            osc.stop(time + decay + 0.02);
+          });
+
+          bp.connect(env);
+          env.connect(voicePre);
+        } else {
+          // ZombieDrums FM Laser Zap / Metallic Shard
+          const carrier = ctx.createOscillator();
+          const mod = ctx.createOscillator();
+          const modGain = ctx.createGain();
+          const env = ctx.createGain();
+
+          carrier.type = "sawtooth";
+          carrier.frequency.setValueAtTime(baseFreq * 2.8, time);
+          carrier.frequency.exponentialRampToValueAtTime(baseFreq * 0.55, time + decay);
+
+          mod.type = "sine";
+          mod.frequency.setValueAtTime(baseFreq * (2.414 + toneN * 2.2), time);
+          modGain.gain.setValueAtTime(320 + toneN * 520, time);
+          modGain.gain.exponentialRampToValueAtTime(2.0, time + decay);
+
+          env.gain.setValueAtTime(0.75, time);
+          env.gain.exponentialRampToValueAtTime(0.0008, time + decay);
+
+          mod.connect(modGain);
+          modGain.connect(carrier.frequency);
+          carrier.connect(env);
+          env.connect(voicePre);
+          carrier.start(time);
+          mod.start(time);
+          carrier.stop(time + decay + 0.03);
+          mod.stop(time + decay + 0.03);
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // CHANNELS 06 & 07: CLOSED HAT (CH) & OPEN HAT (OH)
+      // -------------------------------------------------------------------
+      else if (chId === "ch" || chId === "oh") {
+        const isOpen = chId === "oh";
+        const decay = isOpen ? (0.14 + decayN * 0.58) : (0.025 + decayN * 0.13);
+        const baseMetalFreq = (3800 + tuneN * 3600);
+
+        const ratios = eng === "808"
+          ? [1.0, 1.447, 1.617, 1.926, 2.502, 2.663]
+          : eng === "909"
+          ? [1.0, 1.342, 1.589, 1.874, 2.311, 2.785]
+          : [1.0, 1.414, 1.732, 2.236, 2.828, 3.316];
+
+        const metal = createMetallicSquareBank(
+          ctx,
+          time,
+          baseMetalFreq,
+          decay,
+          eng === "ZMB" ? 0.72 : 0.65,
+          1.4 + toneN * 3.0,
+          ratios
+        );
+        metal.connect(voicePre);
+
+        // 909 & Zombie add filtered high-frequency air noise
+        if (eng !== "808" || toneN > 0.5) {
+          const noise = ctx.createBufferSource();
+          noise.buffer = getNoiseBuffer();
+          const hp = ctx.createBiquadFilter();
+          hp.type = "highpass";
+          hp.frequency.value = 6200 + toneN * 3200;
+
+          const nEnv = ctx.createGain();
+          nEnv.gain.setValueAtTime((eng === "909" ? 0.42 : 0.28) * (0.4 + toneN), time);
+          nEnv.gain.exponentialRampToValueAtTime(0.0008, time + decay * 0.92);
+
+          noise.connect(hp);
+          hp.connect(nEnv);
+          nEnv.connect(voicePre);
+          noise.start(time);
+          noise.stop(time + decay + 0.03);
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // CHANNEL 08: HAND CLAP / GLITCH CYMBAL (CP)
+      // -------------------------------------------------------------------
+      else if (chId === "cp") {
+        const decay = 0.11 + decayN * 0.36;
+        const centerFreq = 950 + tuneN * 1400;
+
+        const noise = ctx.createBufferSource();
+        noise.buffer = getNoiseBuffer();
+
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = centerFreq;
+        bp.Q.value = eng === "808" ? 1.8 : eng === "909" ? 1.2 : 2.8;
+
+        const cEnv = ctx.createGain();
+        const burstGap = eng === "808" ? 0.010 : eng === "909" ? 0.008 : (0.005 + (1 - snapN) * 0.008);
+        cEnv.gain.setValueAtTime(0.001, time);
+
+        // Classic 4-impulse multi-clap envelope
+        [0, 1, 2, 3].forEach((b) => {
+          const t0 = time + b * burstGap;
+          cEnv.gain.setValueAtTime(0.75 * (1 - b * 0.1), t0);
+          cEnv.gain.exponentialRampToValueAtTime(0.04, t0 + burstGap * 0.72);
+        });
+        cEnv.gain.exponentialRampToValueAtTime(0.0008, time + burstGap * 3 + decay);
+
+        noise.connect(bp);
+        bp.connect(cEnv);
+        cEnv.connect(voicePre);
+        noise.start(time);
+        noise.stop(time + burstGap * 3 + decay + 0.05);
+
+        if (eng === "ZMB") {
+          const metal = createMetallicSquareBank(ctx, time, centerFreq * 1.9, decay * 0.9, 0.55 * toneN, 2.5);
+          metal.connect(voicePre);
+        }
+      }
+
+      voicePre.connect(shaper);
+      shaper.connect(chOut);
+      return chOut;
+    }
+
+    // =====================================================================
+    // 5. PER-CHANNEL DSP INSERT EFFECTS -> ROUTED TO MASTER BUS
+    // =====================================================================
+    function createEffectChain(fx, source, time) {
+      const ctx = ensureAudio();
+      const dest = masterBus;
+
+      if (!fx || !fx.name) {
+        source.connect(dest);
+        return;
+      }
+
+      switch (fx.name) {
+        case "RING MOD": {
+          const mod = ctx.createOscillator();
+          const modGain = ctx.createGain();
+          const mult = ctx.createGain();
+          mod.type = "sawtooth";
+          mod.frequency.value = fx.params.freq ?? 118;
+          modGain.gain.value = 0.85;
+          mod.connect(modGain);
+          modGain.connect(mult.gain);
+          source.connect(mult);
+          mult.connect(dest);
+          mod.start(time);
+          mod.stop(time + 0.65);
+          break;
+        }
+        case "FOLDBACK": {
+          const shaper = ctx.createWaveShaper();
+          shaper.curve = makeDistortionCurve(fx.params.amount ?? 55, "fold");
+          shaper.oversample = "2x";
+          const trim = ctx.createGain();
+          trim.gain.value = 0.65;
+          source.connect(shaper);
+          shaper.connect(trim);
+          trim.connect(dest);
+          break;
+        }
+        case "BITCRUSH": {
+          const shaper = ctx.createWaveShaper();
+          const bits = fx.params.bits ?? 4;
+          const steps = Math.pow(2, bits);
+          const curve = new Float32Array(256);
+          for (let i = 0; i < 256; i++) {
+            const x = (i * 2) / 255 - 1;
+            curve[i] = Math.round(x * steps) / steps;
+          }
+          shaper.curve = curve;
+          const bp = ctx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.value = fx.params.cutoff ?? 2200;
+          bp.Q.value = 1.4;
+          source.connect(shaper);
+          shaper.connect(bp);
+          bp.connect(dest);
+          break;
+        }
+        case "COMB METAL": {
+          const delay = ctx.createDelay(0.1);
+          const fb = ctx.createGain();
+          const wet = ctx.createGain();
+          delay.delayTime.value = fx.params.delayTime ?? 0.0065;
+          fb.gain.value = 0.78;
+          wet.gain.value = 0.58;
+          source.connect(dest);
+          source.connect(delay);
+          delay.connect(fb);
+          fb.connect(delay);
+          delay.connect(wet);
+          wet.connect(dest);
+          break;
+        }
+        case "STUTTER": {
+          const gate = ctx.createGain();
+          const rate = fx.params.rate ?? 0.018;
+          gate.gain.setValueAtTime(1, time);
+          for (let i = 1; i <= 6; i++) {
+            const t = time + i * rate;
+            gate.gain.setValueAtTime(i % 2 === 0 ? 1 : 0.02, t);
+          }
+          gate.gain.exponentialRampToValueAtTime(0.001, time + 0.28);
+          source.connect(gate);
+          gate.connect(dest);
+          break;
+        }
+        case "SLAP ECHO": {
+          const delay = ctx.createDelay(0.5);
+          const fb = ctx.createGain();
+          const wet = ctx.createGain();
+          delay.delayTime.value = fx.params.time ?? 0.075;
+          fb.gain.value = fx.params.fb ?? 0.45;
+          wet.gain.value = 0.52;
+          source.connect(dest);
+          source.connect(delay);
+          delay.connect(fb);
+          fb.connect(delay);
+          delay.connect(wet);
+          wet.connect(dest);
+          break;
+        }
+        case "SHIMMER": {
+          const hp = ctx.createBiquadFilter();
+          hp.type = "highpass";
+          hp.frequency.value = 1800;
+          source.connect(dest);
+          [0.022, 0.037, 0.053].forEach((dt) => {
+            const d = ctx.createDelay(0.2);
+            d.delayTime.value = dt;
+            const g = ctx.createGain();
+            g.gain.value = 0.28;
+            source.connect(hp);
+            hp.connect(d);
+            d.connect(g);
+            g.connect(dest);
+          });
+          break;
+        }
+        default:
+          source.connect(dest);
+      }
+    }
+
+    // =====================================================================
+    // 6. STEP SEQUENCER MATRIX UI & CHANNEL DSP INSPECTOR SYNC
+    // =====================================================================
+    const machineEl = document.getElementById("machine");
+
+    function selectChannel(ci) {
+      selectedChannel = ci;
+      document.querySelectorAll(".channel").forEach((row, idx) => {
+        row.classList.toggle("selected", idx === ci);
+      });
+      syncInspectorUI();
+    }
+
+    function syncInspectorUI() {
+      const ch = CHANNELS[selectedChannel];
+      const st = channelState[selectedChannel];
+
+      document.getElementById("inspector-title").textContent =
+        `CH ${ch.code} (${ch.name}) · ${st.engine} DSP`;
+
+      document.querySelectorAll(".eng-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.setEng === st.engine);
+      });
+
+      const sliders = [
+        ["ch-tune", "val-ch-tune", st.tune],
+        ["ch-decay", "val-ch-decay", st.decay],
+        ["ch-snap", "val-ch-snap", st.snap],
+        ["ch-tone", "val-ch-tone", st.tone],
+        ["ch-drive", "val-ch-drive", st.drive],
+        ["ch-level", "val-ch-level", st.level]
+      ];
+      sliders.forEach(([id, valId, v]) => {
+        document.getElementById(id).value = v;
+        document.getElementById(valId).textContent = `${v}%`;
+      });
+
+      document.getElementById("inspector-desc").textContent =
+        st.engine === "SMP"
+          ? `${ENGINE_DESCRIPTIONS.SMP[ch.id]} [${zombieSampleNames[selectedChannel]}]`
+          : ENGINE_DESCRIPTIONS[st.engine][ch.id];
+    }
+
+    function updateChannelRowMeta(ci) {
+      const st = channelState[ci];
+      const badge = document.getElementById(`eng-badge-${ci}`);
+      badge.textContent = st.engine;
+      badge.dataset.eng = st.engine;
+
+      const fxName = channelFX[ci].name;
+      const metaEl = document.getElementById(`fx-${ci}`);
+      if (st.engine === "SMP") {
+        metaEl.textContent = fxName
+          ? `${fxName} · ${zombieSampleNames[ci]}`
+          : zombieSampleNames[ci];
+      } else {
+        metaEl.textContent = fxName
+          ? `${fxName} · T:${st.tune} D:${st.decay}`
+          : `TUNE:${st.tune}% DEC:${st.decay}%`;
+      }
+    }
+
+    function updateMuteSoloUI() {
+      const anySolo = soloed.some(Boolean);
+      CHANNELS.forEach((_, ci) => {
+        const mBtn = document.querySelector(`.mute-btn[data-channel="${ci}"]`);
+        const sBtn = document.querySelector(`.solo-btn[data-channel="${ci}"]`);
+        const effectivelyMuted = muted[ci] || (anySolo && !soloed[ci]);
+        mBtn.classList.toggle("muted", effectivelyMuted);
+        sBtn.classList.toggle("soloed", soloed[ci]);
+      });
+    }
+
+    // Build 8 channel rows
+    CHANNELS.forEach((ch, ci) => {
+      const row = document.createElement("div");
+      row.className = "channel" + (ci === 0 ? " selected" : "");
+      row.dataset.channel = ci;
+
+      const head = document.createElement("div");
+      head.className = "channel-head";
+
+      const label = document.createElement("div");
+      label.className = "channel-label";
+      label.title = "Click to select channel DSP & audition";
+      label.innerHTML = `${ch.code} · ${ch.name}<span class="fx" id="fx-${ci}"></span>`;
+      label.addEventListener("click", () => {
+        selectChannel(ci);
+        auditionChannel(ci);
+      });
+
+      const engBadge = document.createElement("span");
+      engBadge.className = "engine-badge";
+      engBadge.id = `eng-badge-${ci}`;
+      engBadge.title = "Click to cycle TR-808 / TR-909 / ZOMBIE DSP engine";
+      engBadge.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const idx = ENGINE_ORDER.indexOf(channelState[ci].engine);
+        channelState[ci].engine = ENGINE_ORDER[(idx + 1) % ENGINE_ORDER.length];
+        updateChannelRowMeta(ci);
+        selectChannel(ci);
+        auditionChannel(ci);
+      });
+
+      head.append(label, engBadge);
+
+      const muteBtn = document.createElement("button");
+      muteBtn.className = "mini-btn mute-btn";
+      muteBtn.dataset.channel = ci;
+      muteBtn.textContent = "M";
+      muteBtn.title = "Mute Channel";
+      muteBtn.addEventListener("click", () => {
+        muted[ci] = !muted[ci];
+        updateMuteSoloUI();
+      });
+
+      const soloBtn = document.createElement("button");
+      soloBtn.className = "mini-btn solo-btn";
+      soloBtn.dataset.channel = ci;
+      soloBtn.textContent = "S";
+      soloBtn.title = "Solo Channel";
+      soloBtn.addEventListener("click", () => {
+        soloed[ci] = !soloed[ci];
+        updateMuteSoloUI();
+      });
+
+      const stepsEl = document.createElement("div");
+      stepsEl.className = "steps";
+
+      for (let s = 0; s < STEPS; s++) {
+        const step = document.createElement("div");
+        step.className = "step";
+        step.dataset.channel = ci;
+        step.dataset.step = s;
+        step.addEventListener("click", () => {
+          pattern[ci][s] = (pattern[ci][s] + 1) % 3;
+          renderStepState(step, pattern[ci][s]);
+          if (pattern[ci][s] > 0 && !isPlaying) {
+            selectChannel(ci);
+            auditionChannel(ci, pattern[ci][s] === 2 ? 1.35 : 1.0);
+          }
+        });
+        stepsEl.appendChild(step);
+      }
+
+      row.append(head, muteBtn, soloBtn, stepsEl);
+      machineEl.appendChild(row);
+      updateChannelRowMeta(ci);
+    });
+
+    function renderStepState(el, val) {
+      el.classList.toggle("on", val === 1);
+      el.classList.toggle("accent", val === 2);
+    }
+
+    function syncAllStepsUI() {
+      document.querySelectorAll(".step").forEach((el) => {
+        const ci = +el.dataset.channel;
+        const s = +el.dataset.step;
+        renderStepState(el, pattern[ci][s]);
+      });
+    }
+
+    function auditionChannel(ci, accentMult = 1.15) {
+      const ctx = ensureAudio();
+      const src = playVoice(ci, ctx.currentTime + 0.005, accentMult);
+      if (src) createEffectChain(channelFX[ci], src, ctx.currentTime + 0.005);
+    }
+
+    // =====================================================================
+    // 7. HIGH-PRECISION LOOKAHEAD SCHEDULER
+    // =====================================================================
+    function scheduleNote(stepNumber, time) {
+      const anySolo = soloed.some(Boolean);
+      CHANNELS.forEach((_, ci) => {
+        const val = pattern[ci][stepNumber];
+        const isAudible = !muted[ci] && (!anySolo || soloed[ci]);
+        if (val > 0 && isAudible) {
+          const accentMult = val === 2 ? 1.38 : 1.0;
+          const source = playVoice(ci, time, accentMult);
+          if (source) {
+            createEffectChain(channelFX[ci], source, time);
+          }
+        }
+      });
+
+      const delayMs = Math.max(0, (time - audioCtx.currentTime) * 1000);
+      setTimeout(() => {
+        if (isPlaying) updatePlayhead(stepNumber);
+      }, delayMs);
+    }
+
+    function nextNote() {
+      const secondsPerStep = 60.0 / tempo / 4;
+      const swingOffset = currentStep % 2 === 1 ? secondsPerStep * swingAmount : 0;
+      nextNoteTime += secondsPerStep + (currentStep % 2 === 0 ? swingOffset : -swingOffset);
+      currentStep = (currentStep + 1) % STEPS;
+    }
+
+    function scheduler() {
+      while (nextNoteTime < audioCtx.currentTime + scheduleAhead) {
+        scheduleNote(currentStep, nextNoteTime);
+        nextNote();
+      }
+      timerID = setTimeout(scheduler, lookahead);
+    }
+
+    function updatePlayhead(step) {
+      document.querySelectorAll(".step.playhead").forEach((el) => el.classList.remove("playhead"));
+      document.querySelectorAll(`.step[data-step="${step}"]`).forEach((el) => el.classList.add("playhead"));
+    }
+
+    function play() {
+      ensureAudio();
+      if (isPlaying) return;
+      isPlaying = true;
+      currentStep = 0;
+      nextNoteTime = audioCtx.currentTime + 0.04;
+      document.getElementById("btn-play").classList.add("active");
+      scheduler();
+    }
+
+    function stop() {
+      isPlaying = false;
+      clearTimeout(timerID);
+      document.getElementById("btn-play").classList.remove("active");
+      document.querySelectorAll(".step.playhead").forEach((el) => el.classList.remove("playhead"));
+    }
+
+    function clearPattern() {
+      pattern.forEach((row) => row.fill(0));
+      document.querySelectorAll(".step").forEach((el) => el.classList.remove("on", "accent"));
+    }
+
+    // =====================================================================
+    // 8. FULL KIT PRESETS & GROOVE PATTERN PRESETS
+    // =====================================================================
+    function loadKitPreset(kitType) {
+      CHANNELS.forEach((_, ci) => {
+        const st = channelState[ci];
+        if (kitType === "808") {
+          st.engine = "808";
+          st.drive = 22;
+          st.decay = ci === 0 ? 74 : ci === 6 ? 65 : 48;
+          st.snap = 42;
+        } else if (kitType === "909") {
+          st.engine = "909";
+          st.drive = 34;
+          st.decay = ci === 0 ? 48 : ci === 6 ? 54 : 38;
+          st.snap = 74;
+        } else if (kitType === "ZMB") {
+          st.engine = "ZMB";
+          st.drive = 58;
+          st.tone = 72;
+          st.snap = 80;
+        } else if (kitType === "SMP") {
+          st.engine = "SMP";
+          st.tune = 50;
+          st.decay = 85;
+          st.snap = 45;
+          st.tone = 55;
+          st.drive = 32;
+        } else {
+          // HYBRID 808 + 909 + ZOMBIE + SMP
+          const hybridMap = ["808", "909", "SMP", "909", "ZMB", "909", "808", "SMP"];
+          st.engine = hybridMap[ci];
+          st.drive = 35;
+        }
+        updateChannelRowMeta(ci);
+      });
+      syncInspectorUI();
+      document.getElementById("fx-info").textContent =
+        kitType === "SMP"
+          ? "Loaded ZOMBIE DRUMKIT (8 Custom PCM Percussion Samples) across all 8 channels"
+          : `Loaded ${kitType} 8-Channel DSP Kit Configuration`;
+    }
+
+    function loadBeatPreset(beatType) {
+      clearPattern();
+      if (beatType === "electro") {
+        // Classic 808 Syncopated Electro
+        [0, 6, 10, 14].forEach((s) => (pattern[0][s] = s === 0 || s === 10 ? 2 : 1));
+        [4, 12].forEach((s) => (pattern[1][s] = 2));
+        pattern[2][14] = 1; pattern[3][15] = 2;
+        pattern[4][2] = 1; pattern[4][7] = 2; pattern[4][11] = 1;
+        [0, 2, 4, 6, 8, 10, 12, 14].forEach((s) => (pattern[5][s] = s % 4 === 2 ? 2 : 1));
+        pattern[6][6] = 1; pattern[6][14] = 2;
+        pattern[7][4] = 1; pattern[7][12] = 2;
+        tempo = 126;
+      } else if (beatType === "techno") {
+        // Driving 4/4 909 Techno
+        [0, 4, 8, 12].forEach((s) => (pattern[0][s] = 2));
+        [4, 12].forEach((s) => (pattern[1][s] = 2));
+        pattern[2][3] = 1; pattern[2][11] = 1;
+        pattern[3][7] = 1; pattern[3][15] = 2;
+        pattern[4][2] = 1; pattern[4][10] = 1;
+        [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].forEach((s) => {
+          pattern[5][s] = s % 4 === 2 ? 2 : 1;
+        });
+        [2, 6, 10, 14].forEach((s) => (pattern[6][s] = 2));
+        pattern[7][12] = 1;
+        tempo = 136;
+      } else {
+        // ZombieDrums Broken IDM / Glitch
+        pattern[0][0] = 2; pattern[0][3] = 1; pattern[0][6] = 1; pattern[0][10] = 2; pattern[0][13] = 1;
+        pattern[1][4] = 2; pattern[1][11] = 1; pattern[1][12] = 2; pattern[1][15] = 1;
+        pattern[2][2] = 1; pattern[2][9] = 2;
+        pattern[3][5] = 1; pattern[3][14] = 2;
+        pattern[4][1] = 1; pattern[4][7] = 2; pattern[4][15] = 2;
+        [0, 2, 3, 4, 6, 8, 9, 10, 12, 14, 15].forEach((s) => (pattern[5][s] = s % 3 === 0 ? 2 : 1));
+        pattern[6][6] = 1; pattern[6][14] = 2;
+        pattern[7][4] = 1; pattern[7][11] = 2;
+        tempo = 138;
+      }
+
+      document.getElementById("tempo").value = tempo;
+      document.getElementById("bpm-display").textContent = tempo;
+      syncAllStepsUI();
+      document.getElementById("fx-info").textContent =
+        `Loaded "${beatType.toUpperCase()}" 16-step pattern @ ${tempo} BPM`;
+    }
+
+    function mutateAllDSP() {
+      CHANNELS.forEach((_, ci) => {
+        const st = channelState[ci];
+        st.tune = Math.max(10, Math.min(95, st.tune + Math.round((Math.random() - 0.5) * 34)));
+        st.decay = Math.max(10, Math.min(92, st.decay + Math.round((Math.random() - 0.5) * 30)));
+        st.snap = Math.max(10, Math.min(100, st.snap + Math.round((Math.random() - 0.5) * 35)));
+        st.tone = Math.max(10, Math.min(100, st.tone + Math.round((Math.random() - 0.5) * 40)));
+        st.drive = Math.max(5, Math.min(90, st.drive + Math.round((Math.random() - 0.5) * 30)));
+        updateChannelRowMeta(ci);
+      });
+      syncInspectorUI();
+      document.getElementById("fx-info").textContent =
+        "Mutated Tune, Decay, Snap, Tone & Drive across all 8 DSP percussion channels";
+    }
+
+    function randomizeFX() {
+      const applied = [];
+      CHANNELS.forEach((ch, ci) => {
+        if (Math.random() < 0.65) {
+          const validFX = FX_LIST.filter(Boolean);
+          const name = validFX[Math.floor(Math.random() * validFX.length)];
+          const params = {};
+          if (name === "RING MOD") params.freq = 60 + Math.random() * 220;
+          if (name === "FOLDBACK") params.amount = 30 + Math.random() * 60;
+          if (name === "BITCRUSH") {
+            params.bits = 3 + Math.floor(Math.random() * 4);
+            params.cutoff = 1200 + Math.random() * 2600;
+          }
+          if (name === "COMB METAL") params.delayTime = 0.003 + Math.random() * 0.008;
+          if (name === "STUTTER") params.rate = 0.012 + Math.random() * 0.02;
+          if (name === "SLAP ECHO") {
+            params.time = 0.045 + Math.random() * 0.085;
+            params.fb = 0.35 + Math.random() * 0.32;
+          }
+          channelFX[ci] = { name, params };
+          applied.push(`${ch.name}:${name}`);
+        } else {
+          channelFX[ci] = { name: null, params: {} };
+        }
+        updateChannelRowMeta(ci);
+      });
+      document.getElementById("fx-info").textContent =
+        applied.length ? "DSP FX CHAOS -> " + applied.join(" · ") : "DSP FX CHAOS -> Clean Dry Pass";
+    }
+
+    // =====================================================================
+    // 9. EVENT LISTENERS & INITIALIZATION
+    // =====================================================================
+    document.getElementById("btn-play").addEventListener("click", play);
+    document.getElementById("btn-stop").addEventListener("click", stop);
+    document.getElementById("btn-clear").addEventListener("click", clearPattern);
+    document.getElementById("btn-mutate-kit").addEventListener("click", mutateAllDSP);
+    document.getElementById("btn-randomize-fx").addEventListener("click", randomizeFX);
+    document.getElementById("btn-record-wav").addEventListener("click", startWavBarRecording);
+
+    document.querySelectorAll("[data-load-kit]").forEach((btn) => {
+      btn.addEventListener("click", () => loadKitPreset(btn.dataset.loadKit));
+    });
+
+    document.querySelectorAll("[data-load-pat]").forEach((btn) => {
+      btn.addEventListener("click", () => loadBeatPreset(btn.dataset.loadPat));
+    });
+
+    document.querySelectorAll("[data-set-eng]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        channelState[selectedChannel].engine = btn.dataset.setEng;
+        updateChannelRowMeta(selectedChannel);
+        syncInspectorUI();
+        auditionChannel(selectedChannel);
+      });
+    });
+
+    document.getElementById("btn-audition-ch").addEventListener("click", () => {
+      auditionChannel(selectedChannel, 1.2);
+    });
+
+    // Load custom WAV/MP3/OGG sample onto the currently selected channel
+    const sampleFileInput = document.getElementById("sample-file-input");
+    document.getElementById("btn-load-wav").addEventListener("click", () => {
+      sampleFileInput.click();
+    });
+
+    sampleFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const ctx = ensureAudio();
+        buildZombieDrumkitSamples(ctx);
+        const arrayBuf = await file.arrayBuffer();
+        const audioBuf = await ctx.decodeAudioData(arrayBuf);
+        zombieSampleBuffers[selectedChannel] = audioBuf;
+        zombieSampleNames[selectedChannel] = file.name.toUpperCase();
+        channelState[selectedChannel].engine = "SMP";
+        channelState[selectedChannel].tune = 50;
+        channelState[selectedChannel].decay = 95;
+        updateChannelRowMeta(selectedChannel);
+        syncInspectorUI();
+        auditionChannel(selectedChannel, 1.15);
+        document.getElementById("fx-info").textContent =
+          `Loaded custom sample "${file.name}" into CH ${CHANNELS[selectedChannel].code} [SMP]`;
+      } catch (err) {
+        document.getElementById("fx-info").textContent =
+          `Could not decode audio file: ${file.name}`;
+      }
+      sampleFileInput.value = "";
+    });
+
+    document.getElementById("btn-cycle-ch-fx").addEventListener("click", () => {
+      const cur = channelFX[selectedChannel].name;
+      const nextIdx = (FX_LIST.indexOf(cur) + 1) % FX_LIST.length;
+      const nextName = FX_LIST[nextIdx];
+      channelFX[selectedChannel] = { name: nextName, params: {} };
+      updateChannelRowMeta(selectedChannel);
+      auditionChannel(selectedChannel);
+      document.getElementById("fx-info").textContent =
+        `CH ${CHANNELS[selectedChannel].code} Insert FX: ${nextName || "BYPASS (DRY)"}`;
+    });
+
+    // Per-channel DSP slider bindings
+    [
+      ["ch-tune", "val-ch-tune", "tune"],
+      ["ch-decay", "val-ch-decay", "decay"],
+      ["ch-snap", "val-ch-snap", "snap"],
+      ["ch-tone", "val-ch-tone", "tone"],
+      ["ch-drive", "val-ch-drive", "drive"],
+      ["ch-level", "val-ch-level", "level"]
+    ].forEach(([sliderId, readoutId, prop]) => {
+      document.getElementById(sliderId).addEventListener("input", (e) => {
+        const val = parseInt(e.target.value, 10);
+        channelState[selectedChannel][prop] = val;
+        document.getElementById(readoutId).textContent = `${val}%`;
+        updateChannelRowMeta(selectedChannel);
+      });
+    });
+
+    // Tempo, Swing & Master Dynamics bindings
+    document.getElementById("tempo").addEventListener("input", (e) => {
+      tempo = parseInt(e.target.value, 10);
+      document.getElementById("bpm-display").textContent = tempo;
+    });
+
+    document.getElementById("macro-swing").addEventListener("input", (e) => {
+      swingAmount = parseInt(e.target.value, 10) / 100;
+      document.getElementById("val-swing").textContent = `${e.target.value}%`;
+    });
+
+    document.getElementById("comp-thresh").addEventListener("input", (e) => {
+      masterSettings.compThresh = parseFloat(e.target.value);
+      document.getElementById("val-comp-thresh").textContent = `${masterSettings.compThresh} dB`;
+      updateMasterDynamics();
+    });
+
+    document.getElementById("lim-ceil").addEventListener("input", (e) => {
+      masterSettings.limCeil = parseFloat(e.target.value);
+      document.getElementById("val-lim-ceil").textContent = `${masterSettings.limCeil.toFixed(1)} dB`;
+      updateMasterDynamics();
+    });
+
+    document.getElementById("master-gain").addEventListener("input", (e) => {
+      masterSettings.outputGain = parseFloat(e.target.value) / 100;
+      document.getElementById("val-master-gain").textContent = `${e.target.value}%`;
+      updateMasterDynamics();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        isPlaying ? stop() : play();
+      }
+    });
+
+    // Initialize default Hybrid Kit & Syncopated Groove
+    syncInspectorUI();
+    loadBeatPreset("electro");
+  </script>
+</body>
+</html>
